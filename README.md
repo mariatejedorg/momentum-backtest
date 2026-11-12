@@ -6,6 +6,7 @@
 ![pandas](https://img.shields.io/badge/pandas-vectorized-150458?logo=pandas&logoColor=white)
 ![Plotly](https://img.shields.io/badge/Plotly-dashboard-3F4F75?logo=plotly&logoColor=white)
 ![yfinance](https://img.shields.io/badge/yfinance-market%20data-blueviolet)
+![tests](https://github.com/mariatejedorg/momentum-backtest/actions/workflows/tests.yml/badge.svg)
 
 ---
 
@@ -57,6 +58,15 @@ On completion, the console prints the strategy-vs-benchmark comparison, and the 
 
 ### A note on SSL certificates
 Same mechanism as in Market Data Analytics: if `yfinance` fails with `CERTIFICATE_VERIFY_FAILED` (typical with antivirus software that inspects HTTPS traffic, e.g. Norton), `src/data.py` automatically uses a local certificate bundle at `.certs/cacert.pem` if present.
+
+## Tests
+
+```bash
+pip install -r requirements-dev.txt
+pytest
+```
+
+They check the moving averages, the back-test and the performance metrics against cases worked out by hand, and they prove the strategy has no look-ahead bias: changing a day's close, or any later price, never changes the position held that day. The tests run offline on synthetic data: they never download anything and never write into `outputs/` or `data/`.
 
 ## Strategy logic
 
