@@ -78,20 +78,24 @@ They check the moving averages, the back-test and the performance metrics agains
 | Simulation | `strategy_return = shifted_signal × daily_asset_return`, vectorized with pandas, no day-by-day loop and no backtesting library. |
 | Benchmark | Buy & hold of the same asset, same period, same initial capital. |
 
+## Correction (December 2026)
+
+`metrics.annualized_return` measured the period as `len(series) / 252` years, but N daily observations contain only N − 1 daily returns, so the elapsed time was overstated by one session and every annualized return came out slightly low (exactly one year of +10% growth gave 9.96%). It now uses `(len(series) − 1) / 252`, and the test that pinned the bug passes as a normal test. On the same cached data (to 25 September 2026) the strategy's annualized return moves from +21.02% to +21.05% and the benchmark's from +27.58% to +27.62%. Projects 10 and 19 reuse this function, so their figures move by the same few hundredths. The table below is the corrected run on the cached data; the previously published table (+20.8% / +28.2%) came from an earlier run.
+
 ## Results
-_(over the last ~3 years of data, as of the run date)_
+_(about 3 years of IBEX 35 data to 25 September 2026)_
 
 | Metric | Strategy | Benchmark |
 |---|---|---|
-| Annualized return | +20.8% | +28.2% |
+| Annualized return | +21.05% | +27.62% |
 | Annualized volatility | 13.8% | 15.2% |
-| Sharpe Ratio | 1.50 | 1.85 |
+| Sharpe Ratio | 1.53 | 1.81 |
 | Maximum drawdown | -12.6% | -12.6% |
 | Trades executed | 1 | — |
 
 ## Key findings
 
-- **The benchmark beat the strategy** over this specific period (+28.2% vs. +20.8% annualized): the IBEX 35 was in a sustained uptrend from the very first day the SMA 200 became available, so the strategy only executed **one** entry (golden cross) and stayed out of the market during the first ~200-day "warm-up" of the long moving average — missing that part of the rally with no offsetting reduction in risk, since there was never a correction sharp enough to trigger a death cross.
+- **The benchmark beat the strategy** over this specific period (+27.62% vs. +21.05% annualized): the IBEX 35 was in a sustained uptrend from the very first day the SMA 200 became available, so the strategy only executed **one** entry (golden cross) and stayed out of the market during the first ~200-day "warm-up" of the long moving average — missing that part of the rally with no offsetting reduction in risk, since there was never a correction sharp enough to trigger a death cross.
 - The maximum drawdown is **identical** across both series (-12.6%): once in the market, the strategy never exited again, so it exactly replicated the benchmark's behavior during the sharpest decline of the period. This illustrates a point worth being able to defend in an interview: a momentum strategy **does not eliminate market risk while positioned** — it only decides when to enter and exit.
 - An honest, expected result: in trending bull markets without sharp corrections, a moving-average crossover strategy tends to lag buy & hold because it always reacts with a delay (it uses past data) and pays the cost of being out of the market early on. This is exactly the kind of out-of-sample behavior that makes it dangerous to settle for backtests over a single period/asset.
 

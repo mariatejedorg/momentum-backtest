@@ -28,14 +28,6 @@ def test_annualized_return_of_a_flat_curve_is_zero():
     assert annualized_return(pd.Series([1000.0] * 400)) == pytest.approx(0.0)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "annualized_return usa len(equity)/252 como número de años, pero N valores solo "
-        "contienen N-1 retornos: sobre exactamente un año el CAGR sale algo por debajo del "
-        "real. Mismo hallazgo H1 que en el proyecto 1."
-    ),
-)
 def test_annualized_return_is_exact_over_exactly_one_year():
     assert annualized_return(_growing_equity(0.10, n_years=1)) == pytest.approx(0.10, abs=1e-9)
 

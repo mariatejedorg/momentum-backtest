@@ -14,7 +14,8 @@ TRADING_DAYS_PER_YEAR = 252
 
 def annualized_return(equity: pd.Series) -> float:
     """CAGR a partir de la curva de capital inicial y final."""
-    n_years = len(equity) / TRADING_DAYS_PER_YEAR
+    # N observaciones contienen N - 1 retornos diarios: ese es el tiempo transcurrido.
+    n_years = (len(equity) - 1) / TRADING_DAYS_PER_YEAR
     total_return = equity.iloc[-1] / equity.iloc[0]
     return total_return ** (1 / n_years) - 1
 
